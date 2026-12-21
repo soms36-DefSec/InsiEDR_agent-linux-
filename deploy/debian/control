@@ -1,0 +1,9 @@
+Package: insiedr-agent
+Version: 0.1.0
+Section: admin
+Priority: optional
+Architecture: amd64
+Maintainer: InsiEDR Security Team <security@insiedr.local>
+Description: Enterprise-Grade Linux Native EDR Endpoint Sensor
+ Collects kernel, process, network, file, and authentication telemetry
+ and reports durably to the InsiEDR server.

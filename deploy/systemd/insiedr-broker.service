@@ -1,0 +1,22 @@
+[Unit]
+Description=InsiEDR Optional User Session Broker
+Documentation=https://insiedr.local/docs/linux-agent
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/insiedr-broker
+Restart=on-failure
+RestartSec=10s
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+LockPersonality=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+MemoryMax=64M
+TasksMax=32
+
+[Install]
+WantedBy=graphical-session.target

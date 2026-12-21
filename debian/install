@@ -1,0 +1,7 @@
+target/release/insiedr-service usr/bin/
+target/release/insiedr-broker usr/bin/
+target/release/insiedr-updater usr/bin/
+target/release/insiedr-diagnostics usr/bin/
+config/agent.example.toml etc/insiedr/
+deploy/systemd/insiedr-service.service usr/lib/systemd/system/
+deploy/systemd/insiedr-broker.service usr/lib/systemd/user/

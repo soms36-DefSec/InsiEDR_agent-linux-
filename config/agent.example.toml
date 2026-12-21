@@ -1,0 +1,10 @@
+# InsiEDR Linux Agent Configuration Example (Canonical)
+# Mirrors /agent_config.toml.example
+
+server_url = "https://127.0.0.1:5000"
+agent_id = "INSIEDR-LINUX-AGENT-01"
+egress_profile = "default"
+event_telemetry_enabled = true
+telemetry_optimization_enabled = true
+corporate_domains = []
+approved_usb_ids = []

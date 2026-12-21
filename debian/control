@@ -1,0 +1,22 @@
+Source: insiedr-agent
+Section: admin
+Priority: optional
+Maintainer: InsiEDR Security Team <security@insiedr.local>
+Build-Depends: debhelper-compat (= 13), pkg-config, libssl-dev
+Standards-Version: 4.6.2
+Homepage: https://insiedr.local
+
+Package: insiedr-agent
+Architecture: amd64
+Depends: ${shlibs:Depends}, ${misc:Depends}, adduser, systemd, ca-certificates
+Recommends: libbpf1 | libbpf0, bpftool
+Description: InsiEDR Linux Endpoint Detection and Response Sensor
+ Enterprise-grade Linux native endpoint sensor that collects process, file,
+ network, authentication, and optional eBPF telemetry and delivers it
+ durably to a configured InsiEDR server.
+ .
+ Supported primary distributions: Ubuntu 22.04 LTS, Ubuntu 24.04 LTS,
+ Debian 12, and Debian 13 (x86_64).
+ .
+ Note: insiedr-broker and insiedr-updater are currently optional/scaffold
+ components; see /usr/share/doc/insiedr-agent/ for component status.

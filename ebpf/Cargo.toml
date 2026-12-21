@@ -1,0 +1,12 @@
+[package]
+name = "insiedr-ebpf-loader"
+version = "0.1.0"
+edition = "2021"
+description = "Optional eBPF CO-RE program loader and verifier helper for InsiEDR Linux Agent"
+
+[dependencies]
+# On Linux with libbpf-rs enabled, wire libbpf-rs behind a feature flag so the
+# workspace builds cleanly on non-Linux hosts and minimal environments.
+[features]
+default = []
+libbpf = []

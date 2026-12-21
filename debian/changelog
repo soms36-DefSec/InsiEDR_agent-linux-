@@ -1,0 +1,7 @@
+insiedr-agent (0.1.0-1) unstable; urgency=medium
+
+  * Layer 7 initial Debian packaging for Ubuntu 22.04/24.04 and Debian 12/13 (amd64).
+  * Added hardened systemd units for insiedr-service and optional user broker.
+  * Added configuration templates, maintainer scripts, and FHS directory layout.
+
+ -- InsiEDR Security Team <security@insiedr.local>  Sun, 20 Dec 2026 22:27:21 +0530

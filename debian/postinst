@@ -1,0 +1,33 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+    configure)
+        if ! getent group insiedr >/dev/null 2>&1; then
+            addgroup --system insiedr
+        fi
+        if ! getent passwd insiedr >/dev/null 2>&1; then
+            adduser --system --ingroup insiedr --home /var/lib/insiedr \
+                --no-create-home --shell /usr/sbin/nologin insiedr
+        fi
+
+        mkdir -p /etc/insiedr /var/lib/insiedr /var/log/insiedr /usr/lib/insiedr
+        chown root:insiedr /etc/insiedr
+        chmod 0750 /etc/insiedr
+        chown -R insiedr:insiedr /var/lib/insiedr /var/log/insiedr
+        chmod 0750 /var/lib/insiedr /var/log/insiedr
+
+        # Preserve existing configuration on upgrade; only seed if missing.
+        if [ ! -f /etc/insiedr/agent.toml ] && [ -f /etc/insiedr/agent.toml.example ]; then
+            cp /etc/insiedr/agent.toml.example /etc/insiedr/agent.toml
+            chown root:insiedr /etc/insiedr/agent.toml
+            chmod 0640 /etc/insiedr/agent.toml
+        fi
+
+        if command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
+            systemctl daemon-reload || true
+        fi
+        ;;
+esac
+
+exit 0

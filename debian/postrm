@@ -1,0 +1,23 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+    purge)
+        # Only remove mutable data and config on explicit purge.
+        rm -rf /var/lib/insiedr /var/log/insiedr /etc/insiedr
+        if getent passwd insiedr >/dev/null 2>&1; then
+            deluser --system insiedr >/dev/null 2>&1 || true
+        fi
+        if getent group insiedr >/dev/null 2>&1; then
+            delgroup --system insiedr >/dev/null 2>&1 || true
+        fi
+        ;;
+    remove|upgrade|failed-upgrade|abort-install|abort-upgrade|disappear)
+        # Preserve /etc/insiedr and /var/lib/insiedr on normal remove/upgrade.
+        if command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
+            systemctl daemon-reload || true
+        fi
+        ;;
+esac
+
+exit 0

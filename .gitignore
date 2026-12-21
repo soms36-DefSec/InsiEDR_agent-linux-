@@ -1,0 +1,13 @@
+/target
+Cargo.lock
+*.db
+*.db-wal
+*.db-shm
+*.key
+*.pem
+*.lock
+agent_config.toml
+.env
+.env.*
+*.o
+*.skel.rs

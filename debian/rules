@@ -1,0 +1,32 @@
+#!/usr/bin/make -f
+export DH_VERBOSE = 1
+
+%:
+	dh $@
+
+override_dh_auto_build:
+	cargo build --release --locked --bins
+
+override_dh_auto_install:
+	install -d debian/insiedr-agent/usr/bin
+	install -m 0755 target/release/insiedr-service debian/insiedr-agent/usr/bin/
+	install -m 0755 target/release/insiedr-broker debian/insiedr-agent/usr/bin/
+	install -m 0755 target/release/insiedr-updater debian/insiedr-agent/usr/bin/
+	install -m 0755 target/release/insiedr-diagnostics debian/insiedr-agent/usr/bin/
+
+	install -d debian/insiedr-agent/etc/insiedr
+	install -m 0640 config/agent.example.toml debian/insiedr-agent/etc/insiedr/agent.toml.example
+	install -m 0640 config/collector_profiles.toml debian/insiedr-agent/etc/insiedr/collector_profiles.toml.example
+
+	install -d debian/insiedr-agent/usr/lib/insiedr
+	install -d debian/insiedr-agent/usr/lib/systemd/system
+	install -m 0644 deploy/systemd/insiedr-service.service debian/insiedr-agent/usr/lib/systemd/system/
+	install -d debian/insiedr-agent/usr/lib/systemd/user
+	install -m 0644 deploy/systemd/insiedr-broker.service debian/insiedr-agent/usr/lib/systemd/user/
+
+	install -d debian/insiedr-agent/var/lib/insiedr
+	install -d debian/insiedr-agent/var/log/insiedr
+
+override_dh_auto_test:
+	# Tests are run explicitly in CI prior to packaging
+	true

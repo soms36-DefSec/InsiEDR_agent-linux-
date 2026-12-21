@@ -1,0 +1,21 @@
+# Collector Profiles for InsiEDR Linux Agent
+# Controls which collectors are enabled and their default cadence.
+
+[profiles.default]
+description = "Balanced enterprise server and workstation profile"
+enable_ebpf = true
+allow_degraded_fallback = true
+enable_desktop_broker = false
+
+[profiles.minimal_server]
+description = "Low-overhead profile for headless Debian/Ubuntu/RHEL servers"
+enable_ebpf = true
+allow_degraded_fallback = true
+enable_desktop_broker = false
+disabled_collectors = ["clipboard", "browser_history", "email", "printer"]
+
+[profiles.audit_only]
+description = "Maximum telemetry visibility with zero active containment"
+enable_ebpf = true
+allow_degraded_fallback = true
+audit_only_mode = true

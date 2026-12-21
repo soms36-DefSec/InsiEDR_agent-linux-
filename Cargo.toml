@@ -1,0 +1,77 @@
+[workspace]
+members = [
+    ".",
+    "ebpf",
+]
+resolver = "2"
+
+[package]
+name = "insiedr-linux-agent"
+version = "0.1.0"
+edition = "2021"
+authors = ["InsiEDR Security Team"]
+description = "Enterprise-Grade Linux Native EDR Endpoint Sensor"
+license = "Proprietary"
+
+[lib]
+name = "insiedr_linux"
+path = "src/lib.rs"
+
+[[bin]]
+name = "insiedr-service"
+path = "src/bin/insiedr-service.rs"
+
+[[bin]]
+name = "insiedr-broker"
+path = "src/bin/insiedr-broker.rs"
+
+[[bin]]
+name = "insiedr-updater"
+path = "src/bin/insiedr-updater.rs"
+
+[[bin]]
+name = "insiedr-diagnostics"
+path = "src/bin/insiedr-diagnostics.rs"
+
+[dependencies]
+# Async Runtime
+tokio = { version = "1.40", features = ["full"] }
+futures-util = "0.3"
+
+# Serialization & Configuration
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.8"
+prost = "0.14"
+prost-types = "0.14"
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1.10", features = ["v4", "fast-rng"] }
+base64 = "0.22"
+
+# Cryptography & Key Management
+ring = "0.17"
+sha2 = "0.10"
+hmac = "0.12"
+zeroize = { version = "1.8", features = ["derive"] }
+
+# Spooling & Storage (Bundled SQLite with WAL)
+rusqlite = { version = "0.32", features = ["bundled"] }
+
+# Compression
+zstd = "0.13"
+
+# Structured Logging & Error Handling
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json", "fmt"] }
+thiserror = "2.0"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# Minimal Linux syscall bindings for fanotify, inotify, poll, and kernel feature checks
+libc = "0.2"
+
+[build-dependencies]
+prost-build = "0.14"
+protoc-bin-vendored = "3.3"
+
+[dev-dependencies]
+tempfile = "3.14"

@@ -1,0 +1,50 @@
+# InsiEDR Linux Agent Configuration Example
+# Copy to /etc/insiedr/agent_config.toml and restrict permissions (chmod 0600).
+
+server_url = "https://127.0.0.1:5000"
+agent_id = "INSIEDR-LINUX-AGENT-01"
+
+[crypto]
+scheme = "aes-256-gcm"
+key_id = "default"
+key_provider = "file"
+# Never commit real keys to Git.
+key_path = "/etc/insiedr/keys/agent.key"
+
+[schedule]
+heartbeat_interval_secs = 180
+collection_interval_secs = 60
+snapshot_interval_secs = 300
+window_interval_secs = 180
+phase_offset_jitter_ms = 2000
+
+[transport]
+use_batch_ingest = true
+serialization_format = "protobuf"
+compression_algorithm = "zstd"
+compression_level = 3
+batch_max_events = 500
+batch_max_uncompressed_bytes = 1048576
+batch_flush_interval_ms = 5000
+critical_lane_min_interval_ms = 5000
+
+[spool]
+db_path = "/var/lib/insiedr/spool.db"
+max_size_mb = 512
+high_watermark_percent = 75
+critical_watermark_percent = 90
+recovery_packing_enabled = true
+recovery_pack_max_windows = 6
+
+[security]
+policy_matrix_path = "/etc/insiedr/policy_matrix.json"
+audit_only_mode = true
+autonomous_containment_enabled = false
+redact_command_lines = true
+desktop_broker_enabled = false
+
+[ebpf]
+enabled = true
+require_btf = false
+allow_fallback = true
+ring_buffer_bytes = 262144

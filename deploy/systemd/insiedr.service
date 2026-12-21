@@ -1,0 +1,26 @@
+[Unit]
+Description=InsiEDR Linux Endpoint Agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/opt/insiedr/bin/insiedr-service
+Restart=on-failure
+RestartSec=5s
+User=insiedr
+Group=insiedr
+RuntimeDirectory=insiedr
+StateDirectory=insiedr
+LogsDirectory=insiedr
+ConfigurationDirectory=insiedr
+AmbientCapabilities=CAP_BPF CAP_PERFMON CAP_DAC_READ_SEARCH
+CapabilityBoundingSet=CAP_BPF CAP_PERFMON CAP_NET_ADMIN CAP_DAC_READ_SEARCH
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=true
+ReadWritePaths=/var/lib/insiedr /var/log/insiedr /run/insiedr
+
+[Install]
+WantedBy=multi-user.target

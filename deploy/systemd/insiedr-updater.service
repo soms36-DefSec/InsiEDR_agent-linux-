@@ -1,0 +1,9 @@
+[Unit]
+Description=InsiEDR Agent Updater
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/insiedr/bin/insiedr-updater
+NoNewPrivileges=true
+PrivateTmp=true

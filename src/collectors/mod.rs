@@ -1,0 +1,34 @@
+//! Linux telemetry collector architecture and capability-aware registry.
+
+pub mod activity;
+pub mod authentication;
+pub mod browser_history;
+pub mod clipboard;
+pub mod container_activity;
+pub mod data_movement;
+pub mod decoy;
+pub mod dns;
+pub mod email;
+pub mod event_normalizer;
+pub mod event_view;
+pub mod file_activity;
+pub mod file_integrity;
+pub mod kernel_module;
+pub mod logon;
+pub mod memory_scanner;
+pub mod named_pipe;
+pub mod namespace_activity;
+pub mod network;
+pub mod persistence;
+pub mod printer;
+pub mod privilege_escalation;
+pub mod process_tree;
+pub mod process_watcher;
+pub mod registry;
+pub mod removable_media;
+pub mod scheduler;
+pub mod semantics;
+pub mod sensor_health;
+pub mod short_term_edr;
+pub mod traits;
+pub mod usb_devices;

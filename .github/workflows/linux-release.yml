@@ -1,0 +1,115 @@
+name: Linux Agent CI & Packaging
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  check-and-test:
+    name: Build, Test & Lint (ubuntu-22.04)
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libssl-dev clang llvm libelf-dev
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Format check
+        run: cargo fmt --all -- --check
+
+      - name: Cargo check
+        run: cargo check --workspace
+
+      - name: Workspace tests
+        run: cargo test --workspace
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+  build-deb:
+    name: Build Debian Package (amd64)
+    needs: check-and-test
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install packaging dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential debhelper dpkg-dev pkg-config libssl-dev
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build release binaries
+        run: cargo build --release --locked --bins
+
+      - name: Build .deb package
+        run: dpkg-buildpackage -us -uc -b
+
+      - name: Generate SHA-256 manifest
+        run: |
+          mkdir -p dist
+          mv ../insiedr-agent_*.deb dist/
+          cd dist && sha256sum *.deb > SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: insiedr-agent-deb-amd64
+          path: dist/
+
+  build-rpm:
+    name: Build RPM Package (x86_64)
+    needs: check-and-test
+    runs-on: ubuntu-22.04
+    container: fedora:40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install RPM build dependencies
+        run: |
+          dnf install -y gcc gcc-c++ make pkgconfig openssl-devel rpm-build systemd-rpm-macros curl
+
+      - name: Install Rust
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+          echo "$HOME/.cargo/bin" >> $GITHUB_PATH
+
+      - name: Build release binaries
+        run: cargo build --release --locked --bins
+
+      - name: Build .rpm package
+        run: |
+          mkdir -p ~/rpmbuild/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
+          cp packaging/rpm/insiedr-agent.spec ~/rpmbuild/SPECS/
+          rpmbuild -bb --define "_builddir $(pwd)" ~/rpmbuild/SPECS/insiedr-agent.spec
+          mkdir -p dist
+          cp ~/rpmbuild/RPMS/x86_64/*.rpm dist/
+          cd dist && sha256sum *.rpm > SHA256SUMS-rpm.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: insiedr-agent-rpm-x86_64
+          path: dist/
+
+  security-audit:
+    name: Dependency Security Audit
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install cargo-audit
+        run: cargo install cargo-audit --locked
+      - name: Run cargo audit
+        run: cargo audit

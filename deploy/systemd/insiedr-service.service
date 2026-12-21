@@ -1,0 +1,62 @@
+[Unit]
+Description=InsiEDR Linux Endpoint Agent
+Documentation=https://insiedr.local/docs/linux-agent
+After=network-online.target local-fs.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/insiedr-service
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=30s
+KillMode=mixed
+KillSignal=SIGTERM
+
+# Dedicated unprivileged service account
+User=insiedr
+Group=insiedr
+
+# Controlled FHS directories
+RuntimeDirectory=insiedr
+RuntimeDirectoryMode=0750
+StateDirectory=insiedr
+StateDirectoryMode=0750
+LogsDirectory=insiedr
+LogsDirectoryMode=0750
+ConfigurationDirectory=insiedr
+ConfigurationDirectoryMode=0750
+
+# Minimal capabilities required for optional eBPF and read-only telemetry.
+# Exception notes:
+# - CAP_BPF / CAP_PERFMON: required if optional eBPF CO-RE probes are enabled.
+# - CAP_DAC_READ_SEARCH: required for reading /proc/<pid> and audit/log files owned by other users.
+# - CAP_NET_ADMIN is in bounding set only for optional network/eBPF socket filters.
+AmbientCapabilities=CAP_BPF CAP_PERFMON CAP_DAC_READ_SEARCH
+CapabilityBoundingSet=CAP_BPF CAP_PERFMON CAP_NET_ADMIN CAP_DAC_READ_SEARCH
+
+# Hardening directives
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+SystemCallArchitectures=native
+ReadWritePaths=/var/lib/insiedr /var/log/insiedr /run/insiedr
+ReadOnlyPaths=/etc/insiedr /usr/lib/insiedr
+
+# Resource limits (aligned with Layer 1–6 resource governor targets)
+MemoryHigh=256M
+MemoryMax=512M
+CPUQuota=50%
+TasksMax=128
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target
